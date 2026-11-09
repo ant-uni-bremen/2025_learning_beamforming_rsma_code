@@ -18,7 +18,9 @@ def mrc_precoder_user_specific_normalized(
 
         H_k = channel_matrix[user_id, :]
 
-        w = (1 / np.linalg.norm(H_k)) * H_k.conj().T * np.sqrt(power_factors_users[user_id])
+        norm_H_k = np.linalg.norm(H_k) + 1e-12  # <-- Fix: eps gegen 0/0
+
+        w = (1 / norm_H_k) * H_k.conj().T * np.sqrt(power_factors_users[user_id])
 
         w_mrc[:, user_id] = w
 

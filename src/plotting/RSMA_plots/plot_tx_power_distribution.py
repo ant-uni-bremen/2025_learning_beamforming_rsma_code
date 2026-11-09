@@ -172,7 +172,7 @@ if __name__ == '__main__':
     plot_height = plot_width * 0.66
 
     plot_legend = [
-        r'RSMA $\alpha*$',
+        r'RSMA $\alpha^{*}_{d}$',
         r'L-SDMA',
         r'L-RSMA',
         r'H-RSMA',
@@ -186,7 +186,7 @@ if __name__ == '__main__':
         name='tx_power_dist_one_point',
         width=plot_width,
         height=plot_height,
-        legend=[r'RSMA $\alpha*$', r'L-SDMA', r'L-RSMA', r'H-RSMA'],
+        legend=plot_legend,
         user_colors=[plot_cfg.cp3['blue2'], plot_cfg.cp3['red2'], plot_cfg.cp3['black']],  # z.B. 3 user
         plots_parent_path=plot_cfg.plots_parent_path,
         distance_idx=0,

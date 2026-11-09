@@ -128,7 +128,7 @@ def plot_distance_sweep_testing_graph(
             markerfacecolor='none',
             markeredgewidth=1.0,
         )
-        ax_alpha.set_ylabel(r'$\alpha*$')
+        ax_alpha.set_ylabel(r'$\alpha^{*}_{d}$')
         ax_alpha.set_ylim(0.0, 1.2)
         ax_alpha.set_yticks([0.0, 0.5, 1.0])
 
@@ -166,27 +166,28 @@ def plot_distance_sweep_testing_graph(
         labels = legend.copy()
 
         # gewünschte Anzahl Reihen
-        nrows = 4
-        ncol = math.ceil(len(labels) / nrows)
+        # nrows = 4
+        # ncol = math.ceil(len(labels) / nrows)
 
         # auffüllen, damit jede Spalte nrows Einträge hat
-        n_missing = nrows * ncol - len(labels)
+        # n_missing = nrows * ncol - len(labels)
 
-        dummy_handles = [
-            Line2D([], [], linestyle='None', marker=None, alpha=0)
-            for _ in range(n_missing)
-        ]
-
-        handles = handles + dummy_handles
-        labels = labels + [''] * n_missing
+        # dummy_handles = [
+        #     Line2D([], [], linestyle='None', marker=None, alpha=0)
+        #     for _ in range(n_missing)
+        # ]
+        #
+        # handles = handles + dummy_handles
+        # labels = labels + [''] * n_missing
 
         ax.legend(
-            handles,
-            labels,
+            # handles,
+            # labels,
+            legend,
             loc='upper center',
             bbox_to_anchor=(0.48, -0.2),
             fancybox=True,
-            ncol=ncol,
+            ncols = 3,
             frameon=True,
         )
 
@@ -228,7 +229,7 @@ if __name__ == '__main__':
         r'RSMA $\alpha=1/2$',
         r'RSMA $\alpha=3/4$',
         r'MMSE ',
-        r'RSMA $\alpha*$',
+        r'RSMA $\alpha^{*}_{d}$',
     ]
 
     plot_markerstyle = [None, None, None, None, 'x', 'o']

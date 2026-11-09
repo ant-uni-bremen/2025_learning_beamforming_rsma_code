@@ -32,11 +32,13 @@ def regularized_zero_forcing_no_norm(
 
     sat_tot_ant_nr = channel_matrix.shape[1]
 
+    eps = 1e-14 if regularization_factor==0 else 0.0
+
     precoding_matrix = (
         np.matmul(
             np.linalg.inv(
                 np.matmul(channel_matrix.conj().T, channel_matrix)
-                + ( regularization_factor + 1e-20
+                + ( regularization_factor + eps
                 ) * np.eye(sat_tot_ant_nr)
             ),
             channel_matrix.conj().T
@@ -77,7 +79,9 @@ def regularized_zero_forcing_no_norm_without_inversion(
 
     sat_tot_ant_nr = channel_matrix.shape[1]
 
-    matrix = np.matmul(channel_matrix.conj().T, channel_matrix) + (regularization_factor) * np.eye(sat_tot_ant_nr)
+    eps = 1e-14 if regularization_factor == 0 else 0.0
+
+    matrix = np.matmul(channel_matrix.conj().T, channel_matrix) + (regularization_factor + eps) * np.eye(sat_tot_ant_nr)
 
     inv_matrix = neumann_matrix_inversion_approximation(matrix, order=order)
 

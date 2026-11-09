@@ -242,7 +242,7 @@ def plot_distance_sweep_testing_graph(
         label = legend[data_id] if legend is not None else None
 
         # H-RSMA ist jetzt Index 4 (durch eingefügte Referenzkurve verschoben)
-        filled = (data_id == 4)
+        filled = (data_id == None)
 
         offset = offsets[data_id] % step
         markevery = (offset, step)
@@ -278,8 +278,8 @@ def plot_distance_sweep_testing_graph(
         # automatisch nur die Linien, die ein label != None besitzen.
         ax.legend(ncols=2,
                 loc='upper center',
-                bbox_to_anchor=(0.48, -0.2),
-                # bbox_to_anchor=(0.48, -0.275),
+                # bbox_to_anchor=(0.48, -0.2),
+                bbox_to_anchor=(0.48, -0.28),
                 fancybox=True,
                 frameon=True,
         )
@@ -309,9 +309,12 @@ if __name__ == '__main__':
         Path(cfg.output_metrics_path,
              '01_user_distance_without_error', '01_mixed_objective_error', 'error_0.025',
              'testing_learned_rsma_power_common_usersweep_500_50000_without_error.gzip'),
+        # Path(cfg.output_metrics_path,
+        #      '01_user_distance_without_error', '01_mixed_objective_error', 'error_0.025',
+        #      'testing_learned_usersweep_500_50000.gzip'),
         Path(cfg.output_metrics_path,
              '01_user_distance_without_error', '01_mixed_objective_error', 'error_0.025',
-             'testing_learned_usersweep_500_50000.gzip'),
+             'testing_rsma_genie_sweep_500_50000_error.gzip'),
         Path(cfg.output_metrics_path,
              '01_user_distance_without_error', '01_mixed_objective_error', 'error_0.025',
              'testing_learned_usersweep_500_50000.gzip'),
@@ -324,36 +327,36 @@ if __name__ == '__main__':
     ]
 
     plot_width = 0.99 * plot_cfg.textwidth
-    # plot_height = plot_width * 0.725
-    plot_height = plot_width * 0.85
+    plot_height = plot_width * 0.725
+    # plot_height = plot_width * 0.85
 
     # Reihenfolge entspricht data_paths:
     # 0: RSMA genie, 1: L-RSMA (ohne Fehler, Referenz), 2: L-SDMA, 3: L-RSMA, 4: H-RSMA
-    plot_legend = [r'RSMA $\alpha*$',
+    plot_legend = [r'RSMA $\alpha^{*}_{d}$, $\Delta {{\varepsilon}}  = 0$',
                    r'L-SDMA, $\Delta {{\varepsilon}}  = 0$',
                    r'L-RSMA, $\Delta {{\varepsilon}}  = 0$',
                    r'H-RSMA, $\Delta {{\varepsilon}}  = 0$',
-                   r' ',
+                   r'RSMA $\alpha^{*}_{d}$, $\Delta {{\varepsilon}}  = 0.025$',
                    r'L-RSMA, $\Delta {{\varepsilon}}  = 0.025$',
                    r'L-RSMA, $\Delta {{\varepsilon}}  = 0.025$',
                    r'H-RSMA, $\Delta {{\varepsilon}}  = 0.025$']
 
-    plot_markerstyle = ['o','s', 'd', 'x','None', 's','d','x']
+    plot_markerstyle = ['o','s', 'd', 'x','o', 's','d','x']
 
-    plot_colors = [plot_cfg.cp2['black'],
+    plot_colors = [change_lightness('black', 0.5),
                    change_lightness(plot_cfg.cp3['blue2'], 0.5),
                    change_lightness(plot_cfg.cp3['red2'], 0.5),
                    change_lightness(plot_cfg.cp3['red1'], 0.5),
-                   change_lightness(plot_cfg.cp3['red2'], 0) ,
+                   plot_cfg.cp2['black'],
                    plot_cfg.cp3['blue2'],
                    change_lightness(plot_cfg.cp3['red2'],1),
                    plot_cfg.cp3['red1'] ]
-    plot_linestyles = ['-',':', ':', ':', '--', '-','-','-']
+    plot_linestyles = [':',':', ':', ':', '-', '-','-','-']
 
 
     plot_distance_sweep_testing_graph(
         paths=data_paths,
-        metric='sumrate',
+        metric='fairness',
         name='dist_sweep_test_long',
         width=plot_width,
         height=plot_height,

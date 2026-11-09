@@ -13,7 +13,8 @@ from src.utils.get_precoding import get_precoding_rsma
 
 def main():
 
-    rsma_factors = np.arange(0, 1+0.1, step=0.1)
+    # rsma_factors = np.arange(0, 1+0.1, step=0.1)
+    rsma_factors = np.arange(0, 1 + 0.01, step=0.01)
 
     cfg = Config()
     sat_man = SatelliteManager(config=cfg)

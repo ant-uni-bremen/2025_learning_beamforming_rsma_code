@@ -103,19 +103,19 @@ if __name__ == '__main__':
         Path(cfg.output_metrics_path, '03_user_density',
              # '25km',
              '100km',
-             'testing_rsma_genie_sweep_1_12.gzip'),
+             'testing_rsma_genie_sweep_1_12_dist.gzip'),
         Path(cfg.output_metrics_path, '03_user_density',
              # '25km',
              '100km',
-             'testing_learned_sac_sweep_1_12.gzip'),
+             'testing_learned_sac_sweep_1_12_dist.gzip'),
         Path(cfg.output_metrics_path, '03_user_density',
              # '25km',
              '100km',
-             'testing_learned_rsma_complete_sweep_1_12.gzip'),
+             'testing_learned_rsma_complete_sweep_1_12_dist.gzip'),
         Path(cfg.output_metrics_path, '03_user_density',
              # '25km',
              '100km',
-             'testing_learned_rsma_power_common_sweep_1_12.gzip'),
+             'testing_learned_rsma_power_common_sweep_1_12_dist.gzip'),
     ]
 
     plot_width = 0.99 * plot_cfg.textwidth
@@ -123,7 +123,7 @@ if __name__ == '__main__':
     # plot_height = plot_width * 0.45
 
     plot_legend = [
-        r'RSMA $\alpha*$',
+        r'RSMA $\alpha^{*}_{K}$',
         r'L-SDMA',
         r'L-RSMA',
         r'H-RSMA',

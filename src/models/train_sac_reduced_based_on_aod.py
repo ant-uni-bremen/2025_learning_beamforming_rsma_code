@@ -59,7 +59,7 @@ from src.utils.norm_precoder import (
     norm_precoder,
 )
 from src.data.channel.get_steering_vec import (
-    get_steering_vecs
+    get_steering_vecs_antenna_selection
 )
 from src.utils.plot_sweep import (
     plot_sweep,
@@ -154,9 +154,9 @@ def train_sac_reduced_based_on_aod(
     # RZF: 1 action for regularization selection + user_nr power actions
     # MRT/MMSE: only user_nr power actions
     if config.private_part_precoding_style == 'RZF':
-        config.config_learner.algorithm_args['network_args']['num_actions'] = 1 + config.user_nr
+        config.config_learner.algorithm_args['network_args']['num_actions'] = 1 + config.user_nr + config.sat_tot_ant_nr
     elif config.private_part_precoding_style in ('MRT', 'MMSE'):
-        config.config_learner.algorithm_args['network_args']['num_actions'] = config.user_nr
+        config.config_learner.algorithm_args['network_args']['num_actions'] = config.user_nr + config.sat_tot_ant_nr
     else:
         raise ValueError(f"Unknown private part precoding mode={config.private_part_precoding_style}")
 
@@ -232,11 +232,11 @@ def train_sac_reduced_based_on_aod(
             # ------------------------------------------------------------
 
             if config.private_part_precoding_style == 'RZF':
-                mmse_scale = config.noise_power_watt * (
-                        config.user_nr / config.power_constraint_watt
-                )
-
-                mmse_scale_normed = mmse_scale / cfg.path_loss_basic
+                # mmse_scale = config.noise_power_watt * (
+                #         config.user_nr / config.power_constraint_watt
+                # )
+                #
+                # mmse_scale_normed = mmse_scale / cfg.path_loss_basic
 
                 # map action[0] from [-1, 1] to [0, 1]
                 x = (np.clip(action[0], -1, 1) + 1) / 2
@@ -249,16 +249,20 @@ def train_sac_reduced_based_on_aod(
                     option = 2
 
                 # 0 = ZF, 1 = MMSE-like, 10 = strong regularization / MRT-like
-                factor_map = np.array([0, 1, 10])
-                regularization_factor = factor_map[option] * mmse_scale_normed
+                # factor_map = np.array([0, 1, 10])
+                # regularization_factor = factor_map[option] * mmse_scale_normed
 
                 # remaining actions are private-user power factors
                 power_factors_private_users = action[1:config.user_nr + 1]
+                antenna_selection_raw = action[config.user_nr + 1:]
+                antenna_selection = antenna_selection_raw > 0
 
             elif config.private_part_precoding_style in ('MRT', 'MMSE'):
 
                 # all actions are private-user power factors
                 power_factors_private_users = action[0:config.user_nr]
+                antenna_selection_raw = action[config.user_nr:]
+                antenna_selection = antenna_selection_raw > 0
 
             else:
                 raise ValueError(f"Unknown private part precoding mode={config.private_part_precoding_style}")
@@ -293,19 +297,23 @@ def train_sac_reduced_based_on_aod(
             eps_power = 1e-4 * config.power_constraint_watt
             active_user_mask = power_factors_private_users_normalized > eps_power
 
-            channel_matrix_private_effective = satellite_manager.erroneous_channel_state_information.copy()
+            # channel_matrix_private_effective = satellite_manager.erroneous_channel_state_information.copy()
             phase_aod_steering_to_users = satellite_manager.erroneous_phase_aod_steering_to_users
 
-            steering_vectors = get_steering_vecs(satellite_manager, phase_aod_steering_to_users)
+            steering_vectors = get_steering_vecs_antenna_selection(satellite_manager, phase_aod_steering_to_users, antenna_selection)
 
             steering_vectors[~active_user_mask, :] = 0.0
-
 
             # ------------------------------------------------------------
             # Build private precoder
             # ------------------------------------------------------------
 
             if config.private_part_precoding_style == 'RZF':
+                active_user_count = max(1, np.sum(active_user_mask))
+                mmse_scale = config.noise_power_watt * (active_user_count / config.power_constraint_watt)
+                factor_map = np.array([0, 1, 10])
+                regularization_factor = factor_map[option] * mmse_scale / config.path_loss_basic
+
 
                 if not config.matrix_inversion_approximation:
                     private_part_precoding = regularized_zero_forcing_precoder_user_specific_normalized(

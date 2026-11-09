@@ -28,6 +28,7 @@ from src.utils.get_precoding import (
     get_precoding_learned_rsma_complete,
     get_precoding_learned_rsma_power_scaling,
     get_precoding_learned_rsma_power_and_common_part, get_precoding_learned_reduced,
+    get_precoding_learned_reduced_based_on_aod,
 )
 
 
@@ -177,6 +178,36 @@ def test_sac_precoder_reduced_error_sweep(
         precoder_name='learned_reduced',
         monte_carlo_iterations=monte_carlo_iterations,
         get_precoder_func=lambda cfg, usr_man, sat_man: get_precoding_learned_reduced(cfg, usr_man, sat_man, norm_factors, precoder_network),
+        calc_reward_funcs=calc_reward_funcs,
+    )
+
+    return metrics
+
+def test_sac_precoder_reduced_based_on_aod_error_sweep(
+        config: 'src.config.config.Config',
+        model_path: Path,
+        error_sweep_parameter: str,
+        error_sweep_range: np.ndarray,
+        monte_carlo_iterations: int,
+        metrics: list = ['sumrate'],  # 'sumrate', 'fairness'
+) -> dict:
+    """Test the learned SAC precoder for a range of error configuration with monte carlo average."""
+
+    calc_reward_funcs = []
+    if 'sumrate' in metrics:
+        calc_reward_funcs.append(calc_sum_rate)
+    if 'fairness' in metrics:
+        calc_reward_funcs.append(calc_jain_fairness)
+
+    precoder_network, norm_factors = load_model(model_path)
+
+    metrics = test_precoder_error_sweep(
+        config=config,
+        error_sweep_parameter=error_sweep_parameter,
+        error_sweep_range=error_sweep_range,
+        precoder_name='learned_reduced_aod',
+        monte_carlo_iterations=monte_carlo_iterations,
+        get_precoder_func=lambda cfg, usr_man, sat_man: get_precoding_learned_reduced_based_on_aod(cfg, usr_man, sat_man, norm_factors, precoder_network),
         calc_reward_funcs=calc_reward_funcs,
     )
 

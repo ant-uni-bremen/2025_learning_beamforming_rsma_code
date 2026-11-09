@@ -69,3 +69,65 @@ def get_steering_vecs(
 
     return steering_vectors
 
+def get_steering_vecs_antenna_selection(
+        satellite_manager,
+        phase_aod_steering_to_users: np.ndarray,
+        antenna_selection: np.ndarray,
+) -> np.ndarray:
+        """
+        antenna_selection: bool vector of shape (total_antennas,)
+            True  -> antenna is active, steering vector entry is computed
+            False -> antenna is inactive, entry is set to 0
+        """
+
+        num_users = phase_aod_steering_to_users.shape[1]
+        total_antennas = sum(
+            satellite.antenna_nr
+            for satellite in satellite_manager.satellites
+        )
+
+        assert antenna_selection.shape[0] == total_antennas, (
+            f'antenna_selection has wrong length '
+            f'({antenna_selection.shape[0]} != {total_antennas})'
+        )
+
+        # make sure it's actually boolean (in case you pass e.g. 0/1 floats)
+        antenna_mask = antenna_selection.astype(bool)
+
+        steering_vectors = np.zeros(
+            (num_users, total_antennas),
+            dtype='complex128'
+        )
+
+        antenna_start_idx = 0
+
+        for satellite_id, satellite in enumerate(satellite_manager.satellites):
+
+            antenna_end_idx = antenna_start_idx + satellite.antenna_nr
+
+            # mask-slice for this satellite's antennas
+            satellite_antenna_mask = antenna_mask[antenna_start_idx:antenna_end_idx]
+
+
+            for user_idx in range(num_users):
+                phase_aod_steering = phase_aod_steering_to_users[
+                    satellite_id,
+                    user_idx
+                ]
+
+                steering_vector_to_user = get_steering_vec(
+                    satellite=satellite,
+                    phase_aod_steering=phase_aod_steering,
+                )
+
+                # zero out entries for inactive antennas
+                steering_vector_to_user = steering_vector_to_user * satellite_antenna_mask
+
+                steering_vectors[
+                    user_idx,
+                    antenna_start_idx:antenna_end_idx
+                ] = steering_vector_to_user
+
+            antenna_start_idx = antenna_end_idx
+
+        return steering_vectors

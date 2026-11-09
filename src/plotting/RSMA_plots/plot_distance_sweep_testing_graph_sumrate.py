@@ -151,7 +151,7 @@ if __name__ == '__main__':
     # plot_height = plot_width * 0.45
 
     plot_legend = [
-        r'RSMA $\alpha*$',
+        r'RSMA $\alpha^{*}_{d}$',
         r'L-SDMA',
         r'L-RSMA',
         r'H-RSMA',
@@ -162,7 +162,7 @@ if __name__ == '__main__':
 
     plot_distance_sweep_testing_graph(
         paths=data_paths,
-        metric='fairness',
+        metric='sumrate',
         name='dist_sweep_test_long',
         width=plot_width,
         height=plot_height,

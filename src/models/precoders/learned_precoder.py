@@ -55,7 +55,7 @@ def get_learned_precoder_reduced(
         precoder_network: tf.keras.Model,
         user_nr: int,
         private_part_precoding_style: str,
-) -> tuple[float | None, np.ndarray]:
+) -> tuple[float | None, np.ndarray, np.ndarray]:
 
 
     network_output, _ = precoder_network.call(state.astype('float32')[np.newaxis])
@@ -78,13 +78,19 @@ def get_learned_precoder_reduced(
         power_factors_private_users = network_output[1:user_nr + 1]
         power_factors_private_users_positive = (np.clip(power_factors_private_users, -1, 1) + 1) / 2
 
-        return option, power_factors_private_users_positive
+        antenna_selection_raw = network_output[user_nr + 1:]
+        antenna_selection = antenna_selection_raw > 0
+
+        return option, power_factors_private_users_positive, antenna_selection
 
     elif private_part_precoding_style in ('MRT', 'MMSE'):
         power_factors_private_users = network_output[0:user_nr]
         power_factors_private_users_positive = (np.clip(power_factors_private_users, -1, 1) + 1) / 2
 
-        return None, power_factors_private_users_positive
+        antenna_selection_raw = network_output[user_nr:]
+        antenna_selection = antenna_selection_raw > 0
+
+        return None, power_factors_private_users_positive, antenna_selection
 
     else:
         raise ValueError(f"Unknown private part precoding mode={private_part_precoding_style}")

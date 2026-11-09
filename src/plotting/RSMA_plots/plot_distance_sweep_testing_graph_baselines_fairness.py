@@ -192,7 +192,7 @@ if __name__ == '__main__':
         r'RSMA $\alpha=1/2$',
         r'RSMA $\alpha=3/4$',
         r'MMSE ',
-        r'RSMA $\alpha*$',
+        r'RSMA $\alpha^{*}_{d}$',
     ]
 
     plot_markerstyle = [None, None, None, None, 'x', 'o']
